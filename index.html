@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- no-cache meta: helps when a host/CDN keeps serving stale files -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Medivest PPM Dashboard</title>
+<style>
+/* critical fallback styles - bars remain visible even if styles.css?v=r9 fails to load */
+.bars{padding:16px;display:grid;gap:11px}
+.bar-row{display:grid;grid-template-columns:230px 1fr 62px;gap:12px;align-items:center;font-size:13.5px;color:#12202f}
+.bar-row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:12px;background:#eef2f6;border-radius:99px;overflow:hidden;display:block}
+.fill{display:block;height:100%;border-radius:99px;background:#0f9d8f}
+.fill.mid{background:#d98c00}.fill.low{background:#c0392b}
+.bar-row .val{font-weight:700;text-align:right}
+</style>
+<link rel="stylesheet" href="styles.css?v=r9">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">MV</div>
+    <div>
+      <h1>PPM Dashboard</h1>
+      <p class="sub">ASIS Work Order (Planner) &mdash; Planned Preventive Maintenance</p>
+    </div>
+  </div>
+  <div class="stamp"><span class="dot"></span><span id="stamp-asof">loading&hellip;</span></div>
+</header>
+
+<noscript><p class="scope-note warn" style="margin:14px 24px">JavaScript is disabled &mdash; this dashboard cannot render. Enable JavaScript and reload.</p></noscript>
+
+<section class="filters" aria-label="Dashboard filters">
+  <div class="filter"><label for="sel-hospital">Which hospital</label><select id="sel-hospital"></select></div>
+  <div class="filter"><label for="sel-service">Which service</label><select id="sel-service"></select></div>
+  <div class="filter"><label for="sel-year">Year</label><select id="sel-year"></select></div>
+  <div class="filter"><label for="sel-planner">Planner type</label><select id="sel-planner"></select></div>
+  <div class="filter"><label for="sel-month">Target month</label><select id="sel-month"></select></div>
+  <div class="filter"><label for="sel-status">Status</label><select id="sel-status"></select></div>
+  <button id="btn-csv" class="reset dl" type="button">Download CSV</button>
+  <button id="btn-reset" class="reset" type="button">Reset</button>
+</section>
+
+<p id="scope-note" class="scope-note"></p>
+
+<main>
+  <section class="kpis" id="kpis" aria-label="Key figures"></section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2 id="bars-title">Completion rate by site &mdash; settled PPM</h2>
+      <span class="hint" id="bars-hint">completed &divide; (completed + not done + not done &amp; closed) &middot; Closed excluded until defined</span>
+    </div>
+    <div id="bars" class="bars"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>PPM Status by Site</h2>
+      <span class="hint">stacked by status &middot; follows every filter above</span>
+    </div>
+    <div id="site-chart" class="stackchart"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>PPM Status by Target Month</h2>
+      <span class="hint">monthly rows: 18 of 23 sites &middot; the 07:00 refresh adds the rest</span>
+    </div>
+    <div id="month-chart" class="stackchart"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Site detail</h2>
+      <span class="hint">Counts exactly as recorded in ASIS</span>
+    </div>
+    <div class="table-wrap">
+      <table id="site-table">
+        <thead><tr>
+          <th>Site</th><th>Service</th><th>Work orders</th><th>Completion %</th>
+          <th>Completed</th><th>Closed</th><th>Open</th><th>Not done</th><th>Cancelled</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p id="foot-source"></p>
+  <p id="csv-note" class="note"></p>
+  <p id="planner-note" class="note"></p>
+  <p id="pending" class="pending"></p>
+  <p id="foot-meaning" class="disclaimer"></p>
+  <p id="foot-warn" class="disclaimer warnbox"></p>
+</footer>
+
+<!-- ?v=r9 = cache-busting: a stale cached ppm-data.js/app.js is fetched fresh -->
+<script src="ppm-data.js?v=r9"></script>
+<script src="app.js?v=r9"></script>
+</body>
+</html>
